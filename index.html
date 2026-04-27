@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de separación</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f8f6; color: #111; padding: 24px; max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+  .section { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #999; margin: 28px 0 12px; }
+  .scard { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sname { font-size: 13px; color: #555; }
+  .sval { font-size: 17px; font-weight: 700; color: #111; }
+  .sval.neg { color: #c0392b; }
+  input[type=range] { width: 100%; cursor: pointer; accent-color: #3a7bd5; }
+  .hint { font-size: 11px; color: #bbb; margin-top: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .card { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; padding: 12px 14px; }
+  .cl { font-size: 11px; color: #999; margin-bottom: 4px; }
+  .cv { font-size: 18px; font-weight: 700; color: #111; }
+  .cv.neg { color: #c0392b; }
+  .cv.pos { color: #1a7a4a; }
+  .bar-bg { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; margin: 10px 0 8px; }
+  .bar-fill { height: 100%; background: #3a7bd5; border-radius: 5px; transition: width 0.05s; }
+  .pct-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .ptu { font-size: 15px; font-weight: 700; color: #2563eb; }
+  .pcarolina { font-size: 15px; font-weight: 700; color: #dc2626; }
+  .rg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .rc { border-radius: 10px; padding: 16px 18px; }
+  .rc.tu { background: #dbeafe; }
+  .rc.carolina { background: #fee2e2; }
+  .rq { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .rc.tu .rq { color: #1e40af; }
+  .rc.carolina .rq { color: #991b1b; }
+  .rm { font-size: 26px; font-weight: 700; }
+  .rc.tu .rm { color: #2563eb; }
+  .rc.carolina .rm { color: #dc2626; }
+  .rs { font-size: 11px; color: #777; margin-top: 4px; line-height: 1.5; }
+  hr { border: none; border-top: 1px solid #eee; margin: 24px 0; }
+  .fila { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #f2f2f2; }
+  .fila:last-child { border-bottom: none; }
+  .fila.total-fila { padding-top: 12px; margin-top: 4px; border-top: 2px solid #e0e0e0; border-bottom: none; }
+  .fl { color: #666; }
+  .fl.bold { font-weight: 700; color: #111; }
+  .fv { font-weight: 700; }
+  .fv.neg { color: #c0392b; }
+  .fv.pos { color: #1a7a4a; }
+  .fv.azul { color: #2563eb; }
+  .fv.rojo { color: #dc2626; }
+  .fv.morado { color: #7c3aed; }
+  .warn { background: #fff3cd; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #7d4e00; margin-top: 14px; display: none; }
+  /* Artículos */
+  .art-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .art-card { background: #fdf4ff; border: 1px solid #e9d5ff; border-radius: 10px; padding: 12px 14px; }
+  .art-card .srow { margin-bottom: 8px; }
+  .art-card .sname { color: #6b21a8; }
+  .art-card .sval { color: #7c3aed; font-size: 16px; }
+  .art-card input[type=range] { accent-color: #7c3aed; }
+  .art-total { background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .art-total .lbl { font-size: 13px; color: #6b21a8; font-weight: 600; }
+  .art-total .val { font-size: 20px; font-weight: 700; color: #7c3aed; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
+  .badge.carolina { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+
+<h1>Calculadora de separación de bienes</h1>
+<p class="sub">Ajusta cada slider — todo se recalcula en tiempo real</p>
+
+<!-- SECCIÓN 1: VENTA -->
+<div class="section">1. Venta del apartamento</div>
+
+<div class="scard">
+  <div class="srow">
+    <span class="sname">Precio de venta del apartamento</span>
+    <span class="sval" id="lbl-venta">$280M</span>
+  </div>
+  <input type="range" id="sl-venta" min="200" max="400" value="280" step="1">
+  <div class="hint">Rango: $200M – $400M</div>
+</div>
+
+<div class="scard">
+  <div class="srow">
+    <span class="sname">Hipoteca pendiente</span>
+    <span class="sval neg" id="lbl-hip">−$145M</span>
+  </div>
+  <input type="range" id="sl-hip" min="100" max="200" value="145" step="1">
+</div>
+
+<div class="scard">
+  <div class="srow">
+    <span class="sname">Saldo carro (se descuenta del total)</span>
+    <span class="sval neg" id="lbl-carro">−$35M</span>
+  </div>
+  <input type="range" id="sl-carro" min="0" max="70" value="35" step="1">
+</div>
+
+<div class="scard">
+  <div class="srow">
+    <span class="sname">Gastos notariales + comisión inmobiliaria</span>
+    <span class="sval neg" id="lbl-gastos">−$0M</span>
+  </div>
+  <input type="range" id="sl-gastos" min="0" max="30" value="0" step="1">
+  <div class="hint">Comisión ~3% del precio + notaría ~$2M</div>
+</div>
+
+<!-- SECCIÓN 2: ARTÍCULOS -->
+<div class="section">2. Artículos del apartamento <span class="badge carolina">100% para Carolina</span></div>
+
+<div class="art-grid">
+  <div class="art-card">
+    <div class="srow">
+      <span class="sname">Nevera</span>
+      <span class="sval" id="lbl-nevera">$4M</span>
+    </div>
+    <input type="range" id="sl-nevera" min="0" max="15" value="4" step="0.5">
+  </div>
+  <div class="art-card">
+    <div class="srow">
+      <span class="sname">Lavadora</span>
+      <span class="sval" id="lbl-lavadora">$3M</span>
+    </div>
+    <input type="range" id="sl-lavadora" min="0" max="15" value="3" step="0.5">
+  </div>
+  <div class="art-card">
+    <div class="srow">
+      <span class="sname">Muebles</span>
+      <span class="sval" id="lbl-muebles">$3M</span>
+    </div>
+    <input type="range" id="sl-muebles" min="0" max="20" value="3" step="0.5">
+  </div>
+  <div class="art-card">
+    <div class="srow">
+      <span class="sname">Otros artículos</span>
+      <span class="sval" id="lbl-otros">$1M</span>
+    </div>
+    <input type="range" id="sl-otros" min="0" max="10" value="1" step="0.5">
+  </div>
+</div>
+
+<div class="art-total">
+  <span class="lbl">Total artículos (quedan para Carolina)</span>
+  <span class="val" id="total-art">$11M</span>
+</div>
+
+<!-- SECCIÓN 3: FLUJO -->
+<div class="section">3. Flujo de caja</div>
+
+<div class="cards">
+  <div class="card"><div class="cl">Precio de venta</div><div class="cv" id="m-venta">$280M</div></div>
+  <div class="card"><div class="cl">Total egresos</div><div class="cv neg" id="m-egresos">−$180M</div></div>
+  <div class="card"><div class="cl">Saldo a repartir</div><div class="cv pos" id="m-saldo">$100M</div></div>
+</div>
+
+<div class="warn" id="warn-neg">⚠ El precio de venta no alcanza a cubrir la hipoteca y demás gastos. Revisa los valores.</div>
+
+<hr>
+
+<!-- SECCIÓN 4: DIVISIÓN -->
+<div class="section">4. División del saldo en efectivo</div>
+
+<div class="scard">
+  <div class="pct-row">
+    <span class="ptu" id="pct-tu">50% — Andrés</span>
+    <span class="pcarolina" id="pct-carolina">50% — Carolina</span>
+  </div>
+  <div class="bar-bg"><div class="bar-fill" id="bar" style="width:50%"></div></div>
+  <input type="range" id="sl-split" min="0" max="100" value="50" step="1">
+  <div class="hint">Derecha = más para Andrés · Izquierda = más para Carolina</div>
+</div>
+
+<div class="rg">
+  <div class="rc tu">
+    <div class="rq">ANDRÉS RECIBE</div>
+    <div class="rm" id="val-tu">$50M</div>
+    <div class="rs" id="sub-tu">50% del saldo en efectivo<br>+ carro libre de deuda</div>
+  </div>
+  <div class="rc carolina">
+    <div class="rq">CAROLINA RECIBE</div>
+    <div class="rm" id="val-carolina">$61M</div>
+    <div class="rs" id="sub-carolina">50% del saldo en efectivo<br>+ artículos por $11M</div>
+  </div>
+</div>
+
+<hr>
+
+<!-- SECCIÓN 5: DESGLOSE -->
+<div class="section">5. Desglose final</div>
+
+<div class="fila"><span class="fl">Venta del apartamento</span><span class="fv" id="d-venta">$280M</span></div>
+<div class="fila"><span class="fl">Pago hipoteca</span><span class="fv neg" id="d-hip">−$145M</span></div>
+<div class="fila"><span class="fl">Pago saldo carro</span><span class="fv neg" id="d-carro">−$35M</span></div>
+<div class="fila"><span class="fl">Gastos notariales / comisión</span><span class="fv neg" id="d-gastos">−$0M</span></div>
+<div class="fila"><span class="fl">Saldo disponible en efectivo</span><span class="fv pos" id="d-saldo">$100M</span></div>
+<div class="fila"><span class="fl" style="color:#2563eb">Andrés recibe (efectivo)</span><span class="fv azul" id="d-tu">$50M</span></div>
+<div class="fila"><span class="fl" style="color:#dc2626">Carolina recibe (efectivo)</span><span class="fv rojo" id="d-carolina-ef">$50M</span></div>
+<div class="fila"><span class="fl" style="color:#7c3aed">Carolina recibe (artículos)</span><span class="fv morado" id="d-carolina-art">$11M</span></div>
+<div class="fila total-fila">
+  <span class="fl bold">Total para Carolina</span>
+  <span class="fv rojo" id="d-carolina-total">$61M</span>
+</div>
+
+<script>
+function fmt(n) {
+  var r = Math.round(n * 10) / 10;
+  return '$' + r + 'M';
+}
+function fmtN(n) {
+  return '−$' + Math.round(Math.abs(n)) + 'M';
+}
+
+function update() {
+  var venta    = parseInt(document.getElementById('sl-venta').value);
+  var hip      = parseInt(document.getElementById('sl-hip').value);
+  var carro    = parseInt(document.getElementById('sl-carro').value);
+  var gastos   = parseInt(document.getElementById('sl-gastos').value);
+  var split    = parseInt(document.getElementById('sl-split').value);
+  var nevera   = parseFloat(document.getElementById('sl-nevera').value);
+  var lavadora = parseFloat(document.getElementById('sl-lavadora').value);
+  var muebles  = parseFloat(document.getElementById('sl-muebles').value);
+  var otros    = parseFloat(document.getElementById('sl-otros').value);
+
+  var arts    = nevera + lavadora + muebles + otros;
+  var egresos = hip + carro + gastos;
+  var saldo   = venta - egresos;
+  var pCarolina   = 100 - split;
+  var vTu     = saldo > 0 ? Math.round(saldo * split / 100) : 0;
+  var vCarolina   = saldo > 0 ? Math.round(saldo * pCarolina / 100) : 0;
+  var carolinaTotal = vCarolina + arts;
+
+  // Labels sliders principales
+  document.getElementById('lbl-venta').textContent  = fmt(venta);
+  document.getElementById('lbl-hip').textContent    = fmtN(hip);
+  document.getElementById('lbl-carro').textContent  = fmtN(carro);
+  document.getElementById('lbl-gastos').textContent = fmtN(gastos);
+
+  // Labels artículos
+  document.getElementById('lbl-nevera').textContent   = fmt(nevera);
+  document.getElementById('lbl-lavadora').textContent = fmt(lavadora);
+  document.getElementById('lbl-muebles').textContent  = fmt(muebles);
+  document.getElementById('lbl-otros').textContent    = fmt(otros);
+  document.getElementById('total-art').textContent    = fmt(arts);
+
+  // Flujo
+  document.getElementById('m-venta').textContent   = fmt(venta);
+  document.getElementById('m-egresos').textContent = fmtN(egresos);
+  document.getElementById('m-saldo').textContent   = saldo > 0 ? fmt(saldo) : '$0M';
+
+  // Split
+  document.getElementById('bar').style.width      = split + '%';
+  document.getElementById('pct-tu').textContent   = split + '% — Andrés';
+  document.getElementById('pct-carolina').textContent = pCarolina + '% — Carolina';
+
+  // Resultados
+  document.getElementById('val-tu').textContent   = fmt(vTu);
+  document.getElementById('val-carolina').textContent = fmt(carolinaTotal);
+  document.getElementById('sub-tu').textContent   = split + '% del saldo en efectivo\n+ carro libre de deuda';
+  document.getElementById('sub-carolina').innerHTML   = pCarolina + '% del saldo en efectivo<br>+ artículos por ' + fmt(arts);
+
+  // Desglose
+  document.getElementById('d-venta').textContent     = fmt(venta);
+  document.getElementById('d-hip').textContent       = fmtN(hip);
+  document.getElementById('d-carro').textContent     = fmtN(carro);
+  document.getElementById('d-gastos').textContent    = fmtN(gastos);
+  document.getElementById('d-saldo').textContent     = saldo > 0 ? fmt(saldo) : '$0M';
+  document.getElementById('d-tu').textContent        = fmt(vTu);
+  document.getElementById('d-carolina-ef').textContent   = fmt(vCarolina);
+  document.getElementById('d-carolina-art').textContent  = fmt(arts);
+  document.getElementById('d-carolina-total').textContent = fmt(carolinaTotal);
+
+  document.getElementById('warn-neg').style.display = saldo < 0 ? 'block' : 'none';
+}
+
+var ids = ['sl-venta','sl-hip','sl-carro','sl-gastos','sl-split','sl-nevera','sl-lavadora','sl-muebles','sl-otros'];
+for (var i = 0; i < ids.length; i++) {
+  document.getElementById(ids[i]).addEventListener('input', update);
+}
+update();
+</script>
+</body>
+</html>
